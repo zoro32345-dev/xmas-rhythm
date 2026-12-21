@@ -112,10 +112,12 @@ ol.rest small{color:var(--mut)}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 @media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs .opt{text-align:center;padding:8px 4px;font-size:18px}
-#bMode{margin-top:18px}
-#bSong{margin-top:8px}
-#bMode .opt{text-align:center;font-size:18px}
-#bSong .opt{text-align:center;padding:6px 4px;font-size:15px;word-break:keep-all}
+.gr{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;font:400 18px/1 'Do Hyeon',sans-serif;color:#3a2400;background:var(--gold);vertical-align:middle}
+.gr.A{background:#ff8494;color:#4a0d18}.gr.B{background:#7fd6ab;color:#0b3323}.gr.C{background:#a9c6ba;color:#143028}
+.pl .pt b{display:block;font-size:17px;color:var(--gold)}
+.pl .pt .gr{margin:3px 0}
+ol.rest li small{display:block}
+ol.rest .sc{display:flex;align-items:center;gap:8px;font-weight:700}
 #dbs{font-size:13px;color:var(--mut);margin:10px 0 0}
 #qr{background:#fff;color:#0d2e26}
 .qrbox{display:flex;flex-wrap:wrap;gap:16px 44px;align-items:center;justify-content:center;width:100%;margin:auto}
@@ -245,13 +247,12 @@ ol.rest small{color:var(--mut)}
     <div class="card wide">
       <h1 class="dh">순위표</h1>
       <div class="tabs">
+        <button class="opt dh" data-b="all">전체 순위</button>
         <button class="opt dh" data-b="class">학급 순위</button>
         <button class="opt dh" data-b="school">학교 순위</button>
-        <button class="opt dh" data-b="all">전체 개인</button>
         <button class="opt dh" data-b="mine">우리 반</button>
       </div>
-      <div class="grid" id="bMode"><button class="opt dh" data-m="all">모든 노래 합계</button><button class="opt dh" data-m="one">노래 한 곡 순위</button></div>
-      <div class="grid d4" id="bSong" role="group" aria-label="노래 고르기"></div>
+      <p class="hint" id="bInfo"></p>
       <div class="pod" id="pod"></div>
       <ol class="rest" id="rest"></ol>
       <p id="dbs"></p>
@@ -673,7 +674,7 @@ $('aForm').onsubmit=async e=>{
 };
 
 // ---------- 순위표 ----------
-let board=null,bTab='class',bSong='all',bTimer=0;
+let board=null,bTab='all',bTimer=0;
 async function loadBoard(){
  $('dbs').textContent='순위표 불러오는 중…';
  try{board=await rpc('xmas_board');$('dbs').textContent='30초마다 새로 고쳐져요.';renderBoard()}
@@ -683,45 +684,40 @@ function standings(){
  if(!board)return[];
  const T={};for(const t of board.teams||[])T[t.id]={s:String(t.s),c:String(t.c)};
  const NK={};for(const x of board.names||[])NK[x.t+'-'+x.n]=String(x.k);
- const per={};
- for(const r of board.rows||[]){
-  if(!T[r.t]||(bSong!=='all'&&r.g!==bSong))continue;
-  const k=r.t+'-'+r.n,p=per[k]??={t:r.t,n:r.n,k:NK[k]||'',pts:0};p.pts+=+r.p||0;
- }
- const ppl=Object.values(per).map(p=>({...p,team:T[p.t]}));
+ // 한 사람당 가장 높은 기록 하나만 (점수, 등급, 곡, 난이도)
+ const ppl=(board.rows||[]).filter(r=>T[r.t]).map(r=>({t:r.t,n:r.n,k:NK[r.t+'-'+r.n]||'',pts:+r.p||0,team:T[r.t],gr:/^[SABC]$/.test(r.r)?r.r:'',
+  rec:`${SONGS.find(s=>s.id===r.g)?.name||''} · ${DIFF[r.d]?.name||''}`}));
  const myT=sel.team&&sel.code;
- if(bTab==='all')return ppl.map(p=>({name:p.k||`${p.n}번`,pts:p.pts,sub:` · ${p.team.s} ${p.team.c}`,me:myT&&p.team.s===sel.team.s&&p.team.c===sel.team.c&&p.n===+sel.num}));
+ if(bTab==='all')return ppl.map(p=>({name:p.k||`${p.n}번`,pts:p.pts,gr:p.gr,rec:p.rec,sub:`${p.team.s} ${p.team.c}`,me:myT&&p.team.s===sel.team.s&&p.team.c===sel.team.c&&p.n===+sel.num}));
  if(bTab==='mine'){
   if(!sel.team)return null;
   const mine=board.teams.find(t=>t.s===sel.team.s&&t.c===sel.team.c);
-  return ppl.filter(p=>mine&&p.t===mine.id).map(p=>({name:p.k||`${p.n}번`,pts:p.pts,sub:p.k?` · ${p.n}번`:'',me:String(p.n)===String(+sel.num)}));
+  return ppl.filter(p=>mine&&p.t===mine.id).map(p=>({name:p.k||`${p.n}번`,pts:p.pts,gr:p.gr,rec:p.rec,sub:p.k?`${p.n}번`:'',me:String(p.n)===String(+sel.num)}));
  }
  const cls={};for(const p of ppl){const x=cls[p.t]??={team:p.team,pts:0,n:0};x.pts+=p.pts;x.n++}
- if(bTab==='class')return Object.values(cls).map(x=>({name:`${x.team.s} ${x.team.c}`,pts:x.pts,sub:` · ${x.n}명`,me:myT&&x.team.s===sel.team.s&&x.team.c===sel.team.c}));
+ if(bTab==='class')return Object.values(cls).map(x=>({name:`${x.team.s} ${x.team.c}`,pts:x.pts,sub:`${x.n}명`,me:myT&&x.team.s===sel.team.s&&x.team.c===sel.team.c}));
  const sch={};for(const x of Object.values(cls)){const y=sch[x.team.s]??={name:x.team.s,pts:0,n:0};y.pts+=x.pts;y.n++}
- return Object.values(sch).map(y=>({name:y.name,pts:y.pts,sub:` · ${y.n}개 반`,me:myT&&y.name===sel.team.s}));
+ return Object.values(sch).map(y=>({name:y.name,pts:y.pts,sub:`${y.n}개 반`,me:myT&&y.name===sel.team.s}));
 }
 const crown='<svg class="crown" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28 2 6l12 10L24 2l10 14L46 6l-2 22z" fill="#f2c14e" stroke="#9c7419" stroke-width="2"/><circle cx="24" cy="20" r="3.5" fill="#e2354b"/></svg>';
+const badge=x=>x.gr?`<span class="gr ${x.gr}" title="등급">${x.gr}</span>`:'';
 function renderBoard(){
  for(const b of document.querySelectorAll('[data-b]'))b.setAttribute('aria-pressed',b.dataset.b===bTab);
- for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',(b.dataset.m==='all')===(bSong==='all'));
- for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===bSong);
- $('bSong').hidden=bSong==='all';
+ $('bInfo').textContent='';
  if(!board){$('pod').innerHTML=$('rest').innerHTML='';return}
  let list=standings();
  if(list===null){$('pod').innerHTML='';$('rest').innerHTML='<li style="display:block;color:var(--mut)">참가 코드를 넣으면 우리 반 순위를 볼 수 있어요.</li>';return}
  list=list.sort((a,b)=>b.pts-a.pts);
- const slot=(i,cls)=>{const x=list[i];return`<div class="pl ${cls}${x?'':' empty'}">${i===0&&x?crown:''}<div class="nm dh">${x?esc(x.name):'&nbsp;'}</div><div class="pt">${x?x.pts.toLocaleString('ko-KR')+'점'+(x.sub?'<br>'+esc(x.sub.replace(' · ','')):''):'&nbsp;'}</div><div class="blk dh">${i+1}</div></div>`};
+ const my=list.findIndex(x=>x.me);
+ $('bInfo').textContent=bTab==='class'||bTab==='school'?'한 사람의 가장 높은 점수 하나씩을 모두 더한 점수예요.':`${bTab==='all'?'게임에 참가한 사람':'우리 반'} ${list.length}명의 순위예요.${my>=0?` 나는 ${my+1}위!`:''}`;
+ const slot=(i,cls)=>{const x=list[i];return`<div class="pl ${cls}${x?'':' empty'}">${i===0&&x?crown:''}<div class="nm dh">${x?esc(x.name):'&nbsp;'}</div><div class="pt">${x?`<b>${x.pts.toLocaleString('ko-KR')}점</b>${badge(x)}${x.rec?`<div>${esc(x.rec)}</div>`:''}${esc(x.sub)}`:'&nbsp;'}</div><div class="blk dh">${i+1}</div></div>`};
  $('pod').innerHTML=slot(1,'r2')+slot(0,'r1')+slot(2,'r3');
- $('rest').innerHTML=list.slice(3,100).map((x,i)=>`<li class="${x.me?'me':''}"><b class="dh">${i+4}</b><span>${esc(x.name)}<small>${esc(x.sub)}</small></span><span>${x.pts.toLocaleString('ko-KR')}점</span></li>`).join('')||(list.length?'':'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 기록을 세워 보세요!</li>');
+ $('rest').innerHTML=list.slice(3,500).map((x,i)=>`<li class="${x.me?'me':''}"><b class="dh">${i+4}</b><span>${esc(x.name)}<small>${esc([x.rec,x.sub].filter(Boolean).join(' · '))}</small></span><span class="sc">${badge(x)}${x.pts.toLocaleString('ko-KR')}점</span></li>`).join('')||(list.length?'':'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 기록을 세워 보세요!</li>');
 }
 function openBoard(){$('board').hidden=false;renderBoard();loadBoard();clearInterval(bTimer);bTimer=setInterval(()=>{if(!$('board').hidden)loadBoard()},30000)}
-$('bSong').innerHTML=SONGS.map(s=>`<button class="opt dh" data-g="${s.id}">${s.name}</button>`).join('');
-$('bSong').onclick=e=>{const b=e.target.closest('[data-g]');if(b){bSong=b.dataset.g;renderBoard()}};
-$('bMode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){bSong=b.dataset.m==='all'?'all':bSong==='all'?sel.song:bSong;renderBoard()}};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{bTab=b.dataset.b;renderBoard()};
 $('bClose').onclick=()=>{$('board').hidden=true;clearInterval(bTimer)};
-$('openBoard').onclick=openBoard;$('rBoard').onclick=()=>{bSong=S.song.id;openBoard()};
+$('openBoard').onclick=openBoard;$('rBoard').onclick=openBoard;
 
 // ---------- 메뉴와 흐름 ----------
 function renderMenu(){
@@ -764,7 +760,7 @@ async function finish(){
  if(!ranked()){sv.textContent='연습 기록이라 순위표에는 올라가지 않았어요.';return}
  sv.textContent='순위표에 올리는 중…';
  try{const nb=await rpc('xmas_play',{p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr});
-  sv.textContent=nb?`${meName()}, 새 최고 기록! 순위표에 올렸어요.`:'내 최고 기록보다 낮아서 순위표는 그대로예요.'}
+  sv.textContent=nb?`${meName()}, 이 곡 새 최고 기록! 순위표에는 가장 높은 기록 하나가 나와요.`:'이 곡의 내 최고 기록보다 낮아서 그대로 두었어요.'}
  catch{sv.textContent='순위표에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
 $('start').onclick=start;$('again').onclick=start;$('back').onclick=toMenu;$('quit').onclick=toMenu;
