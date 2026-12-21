@@ -107,6 +107,18 @@ ol.rest small{color:var(--mut)}
 .tabs .opt{text-align:center;padding:8px 4px;font-size:18px}
 #bSong{width:100%;margin-top:8px}
 #dbs{font-size:13px;color:var(--mut);margin:10px 0 0}
+#qr{background:#fff;color:#0d2e26}
+.qrbox{display:flex;flex-wrap:wrap;gap:16px 44px;align-items:center;justify-content:center;width:100%;margin:auto}
+#qrCv{position:static;width:min(86vh,54vw,820px);height:auto;touch-action:auto;image-rendering:pixelated;display:block}
+.qrinfo{flex:0 1 380px;text-align:center}
+@media(max-aspect-ratio:1/1){#qrCv{width:min(50vh,88vw)}}
+.qrinfo h1{color:#0d2e26}
+#qrTeam{font-size:28px;line-height:1.2;color:#b3203a;overflow-wrap:anywhere}
+.qrinfo ol{text-align:left;font-size:19px;margin:14px 0;padding-left:28px}
+#qrCode{font-size:52px;letter-spacing:.12em;line-height:1.1;color:#b3203a}
+.qrinfo .row button{color:#fff}
+#qrPrint{display:none}
+@media print{html,body{overflow:visible;background:#fff}#game{position:static}#game>*{display:none!important}#game>#qrPrint{display:block!important;width:100%;max-height:96vh;object-fit:contain}}
 @media(prefers-reduced-motion:reduce){.pop,#buddy.hop{animation:none}}
 </style>
 </head>
@@ -140,7 +152,7 @@ ol.rest small{color:var(--mut)}
       <div class="grid d3" id="diffs"></div>
       <p class="hint" id="keys"></p>
       <button class="go dh" id="start">시작!</button>
-      <div class="row"><button id="openBoard">순위 보기</button><button id="openTeacher">선생님: 반 팀 만들기</button></div>
+      <div class="row"><button id="openBoard">순위 보기</button><button id="openTeacher">선생님: 반 팀 · 접속 QR</button></div>
     </div>
   </div>
 
@@ -158,9 +170,17 @@ ol.rest small{color:var(--mut)}
         <p class="lead" style="margin-top:16px" id="tName"></p>
         <div class="code dh" id="tCode"></div>
         <p class="hint" style="text-align:center">이 코드와 관리 비밀번호를 꼭 적어 두세요.</p>
+        <button class="go dh" id="tQr">접속 QR 띄우기</button>
         <div class="row"><button id="tCopy">코드 복사</button><button id="tUse">이 반으로 참가하기</button></div>
       </div>
       <p id="tMsg" class="hint"></p>
+      <h2>우리 반 접속 QR</h2>
+      <p class="hint" style="margin-top:0">이미 만든 팀은 참가 코드만 넣으면 QR이 나와요. 아이들은 QR을 찍고 자기 번호만 넣으면 돼요.</p>
+      <form id="qForm" class="who" style="margin-top:8px">
+        <input id="qIn" maxlength="6" autocomplete="off" aria-label="QR로 만들 참가 코드" placeholder="참가 코드" required>
+        <button id="qMake">QR 만들기</button>
+      </form>
+      <p id="qMsg" class="hint" role="status"></p>
       <h2>기록 관리</h2>
       <p class="hint" style="margin-top:0">장난 기록을 지울 때 써요. 번호를 비우면 반 전체 기록이 지워져요.</p>
       <form id="aForm" class="who" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">
@@ -173,6 +193,20 @@ ol.rest small{color:var(--mut)}
       <div class="row"><button id="tClose" class="dh" style="font-size:20px">돌아가기</button></div>
     </div>
   </div>
+
+  <div id="qr" class="ov" hidden>
+    <div class="qrbox">
+      <canvas id="qrCv" role="img" aria-label="게임 접속 QR 코드"></canvas>
+      <div class="qrinfo">
+        <h1 class="dh">크리스마스 선물 리듬</h1>
+        <div id="qrTeam" class="dh"></div>
+        <ol><li>카메라로 QR을 찍어요</li><li>내 번호를 넣어요</li><li>노래를 고르고 시작!</li></ol>
+        <div>참가 코드</div><div id="qrCode" class="dh"></div>
+        <div class="row"><button id="qrSave">그림 저장</button><button id="qrPr">인쇄</button><button id="qrClose">닫기</button></div>
+      </div>
+    </div>
+  </div>
+  <img id="qrPrint" alt="">
 
   <div id="pause" class="ov" hidden>
     <div class="card">
@@ -514,23 +548,86 @@ function checkCode(){
   }catch{m.className='bad';m.textContent='인터넷 연결을 확인해 주세요'}
  },350);
 }
-$('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');sel.code=e.target.value;sel.team=null;savePrefs();checkCode()};
+$('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');sel.code=e.target.value;sel.team=null;savePrefs();if(location.search)try{history.replaceState(null,'',location.pathname)}catch{}checkCode()};
 $('num').oninput=e=>{sel.num=e.target.value.trim();savePrefs();if(sel.team)$('teamMsg').textContent=`${teamName(sel.team)} 팀으로 참가해요${numOk()?'':' · 번호를 넣어 주세요'}`};
 
 // 선생님: 팀 만들기, 기록 지우기
-$('openTeacher').onclick=()=>{$('teacher').hidden=false;$('tForm').hidden=false;$('tDone').hidden=true;$('tMsg').textContent=''};
+$('openTeacher').onclick=()=>{$('teacher').hidden=false;$('tForm').hidden=false;$('tDone').hidden=true;$('tMsg').textContent='';$('qMsg').textContent='';if(sel.team)$('qIn').value=sel.code};
 $('tClose').onclick=()=>$('teacher').hidden=true;
 $('tForm').onsubmit=async e=>{
  e.preventDefault();const btn=$('tMake');btn.disabled=true;$('tMsg').textContent='만드는 중…';
  try{
   const code=await rpc('xmas_create_team',{p_school:$('tSchool').value.trim(),p_class:$('tClass').value.trim(),p_pin:$('tPin').value});
   $('tName').textContent=`${$('tSchool').value.trim()} ${$('tClass').value.trim()} 팀이 만들어졌어요. 참가 코드:`;
-  $('tCode').textContent=code;$('tForm').hidden=true;$('tDone').hidden=false;$('tMsg').textContent='';$('aCode').value=code;
+  $('tCode').textContent=code;$('tForm').hidden=true;$('tDone').hidden=false;$('tMsg').textContent='';$('aCode').value=$('qIn').value=code;newTeam={s:$('tSchool').value.trim(),c:$('tClass').value.trim()};
  }catch(err){$('tMsg').textContent=/bad pin/.test(err.message)?'비밀번호는 숫자 4~8자리로 넣어 주세요':/too many/.test(err.message)?'잠시 후 다시 시도해 주세요':'만들지 못했어요. 인터넷 연결을 확인해 주세요'}
  btn.disabled=false;
 };
 $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tCode').textContent);$('tMsg').textContent='코드를 복사했어요'}catch{$('tMsg').textContent='복사가 안 되면 코드를 직접 적어 주세요'}};
 $('tUse').onclick=()=>{$('code').value=$('tCode').textContent;$('code').dispatchEvent(new Event('input'));$('teacher').hidden=true};
+
+// 접속 QR (주소에 참가 코드를 담음). QR 규격 버전 4, 오류 보정 M, 최대 62글자
+const SITE='https://zoro32345-dev.github.io/xmas-rhythm/';
+let newTeam=null;
+function qrMatrix(text){
+ const N=33,bytes=[...new TextEncoder().encode(text)];if(bytes.length>62)throw new Error('too long');
+ const bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};
+ put(4,4);put(bytes.length,8);bytes.forEach(b=>put(b,8));put(0,Math.min(4,512-bits.length));while(bits.length%8)bits.push(0);
+ const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+ for(let i=0;data.length<64;i++)data.push(i%2?17:236);
+ const mul=(a,b)=>{let r=0;for(;b;b>>=1){if(b&1)r^=a;a<<=1;if(a&256)a^=285}return r};
+ let gen=[1],root=1;for(let i=0;i<18;i++){const n=[...gen,0];gen.forEach((c,j)=>n[j+1]^=mul(c,root));gen=n;root=mul(root,2)}
+ const ecc=d=>{const r=[...d,...Array(18).fill(0)];for(let i=0;i<d.length;i++){const f=r[i];if(f)gen.forEach((c,j)=>r[i+j]^=mul(c,f))}return r.slice(d.length)};
+ const A=data.slice(0,32),B=data.slice(32),EA=ecc(A),EB=ecc(B),out=[];
+ A.forEach((v,i)=>out.push(v,B[i]));EA.forEach((v,i)=>out.push(v,EB[i]));
+ const m=Array.from({length:N},()=>Array(N).fill(0)),fix=Array.from({length:N},()=>Array(N).fill(false));
+ const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N){m[y][x]=v?1:0;fix[y][x]=true}};
+ for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(const[cx,cy]of[[3,3],[N-4,3],[3,N-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!==2&&d!==4)}
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(26+x,26+y,Math.max(Math.abs(x),Math.abs(y))!==1);
+ const format=mask=>{let r=mask;for(let i=0;i<10;i++)r=r<<1^(r>>9)*0x537;const f=(mask<<10|r)^0x5412,b=i=>f>>i&1;
+  for(let i=0;i<6;i++)set(8,i,b(i));set(8,7,b(6));set(8,8,b(7));set(7,8,b(8));for(let i=9;i<15;i++)set(14-i,8,b(i));
+  for(let i=0;i<8;i++)set(N-1-i,8,b(i));for(let i=8;i<15;i++)set(8,N-15+i,b(i));set(8,N-8,1)};
+ format(0);
+ let k=0;for(let r=N-1;r>=1;r-=2){if(r===6)r=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=r-j,y=(r+1&2)===0?N-1-v:v;if(!fix[y][x]){m[y][x]=k<800?out[k>>3]>>(7-(k&7))&1:0;k++}}}
+ const MASK=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+ const flip=i=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!fix[y][x]&&MASK[i](x,y)===0)m[y][x]^=1};
+ const cost=()=>{let c=0,dark=0;for(let a=0;a<N;a++)for(const at of[b=>m[a][b],b=>m[b][a]]){let run=1,row=''+at(0);for(let b=1;b<N;b++){row+=at(b);if(at(b)===at(b-1)){run++;if(run===5)c+=3;else if(run>5)c++}else run=1}for(const q of['10111010000','00001011101'])for(let i=row.indexOf(q);i>=0;i=row.indexOf(q,i+1))c+=40}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){dark+=m[y][x];if(x&&y&&m[y][x]===m[y-1][x]&&m[y][x]===m[y][x-1]&&m[y][x]===m[y-1][x-1])c+=3}return c+Math.floor(Math.abs(dark/(N*N)-.5)*20)*10};
+ let best=0,low=Infinity;for(let i=0;i<8;i++){flip(i);format(i);const c=cost();if(c<low){low=c;best=i}flip(i)}
+ flip(best);format(best);return m;
+}
+function paintQr(c,m,x0,y0,u){c.fillStyle='#fff';c.fillRect(x0,y0,41*u,41*u);c.fillStyle='#000';m.forEach((r,y)=>r.forEach((v,x)=>{if(v)c.fillRect(x0+(x+4)*u,y0+(y+4)*u,u,u)}))}
+let qrNow=null;
+function showQr(code,team){
+ const m=qrMatrix(SITE+'?c='+code),c=$('qrCv');c.width=c.height=41*20;paintQr(c.getContext('2d'),m,0,0,20);
+ $('qrTeam').textContent=teamName(team);$('qrCode').textContent=code;qrNow={code,team,m};
+ $('qrPrint').src=poster().toDataURL('image/png');$('qr').hidden=false;$('qr').scrollTop=0;
+}
+function poster(){
+ const c=document.createElement('canvas');c.width=1000;c.height=1414;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,1000,1414);x.textAlign='center';
+ const line=(t,y,size,col)=>{do x.font=`${size}px "Do Hyeon","Noto Sans KR",sans-serif`;while(x.measureText(t).width>900&&(size-=2)>16);x.fillStyle=col;x.fillText(t,500,y)};
+ line('크리스마스 선물 리듬',120,88,'#0d2e26');line(teamName(qrNow.team),200,58,'#b3203a');
+ paintQr(x,qrNow.m,90,220,20);
+ line('1. QR 찍기   2. 내 번호 넣기   3. 시작!',1115,50,'#0d2e26');line('참가 코드  '+qrNow.code,1225,76,'#b3203a');line(SITE,1310,34,'#0d2e26');
+ return c;
+}
+$('tQr').onclick=()=>showQr($('tCode').textContent,newTeam);
+$('qIn').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('qMsg').textContent=''};
+$('qForm').onsubmit=async e=>{
+ e.preventDefault();const code=$('qIn').value,btn=$('qMake');
+ if(code.length!==6){$('qMsg').textContent='참가 코드는 6자리예요';return}
+ btn.disabled=true;$('qMsg').textContent='코드 확인 중…';
+ try{const r=await rpc('xmas_team_info',{p_code:code});
+  if(r&&r[0]){$('qMsg').textContent='';showQr(code,{s:r[0].school,c:r[0].class_name})}else $('qMsg').textContent='없는 참가 코드예요. 다시 확인해 주세요'}
+ catch{$('qMsg').textContent='QR을 만들지 못했어요. 인터넷 연결을 확인해 주세요'}
+ btn.disabled=false;
+};
+$('qrClose').onclick=()=>$('qr').hidden=true;
+$('qrPr').onclick=()=>print();
+$('qrSave').onclick=()=>poster().toBlob(b=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_접속QR_${teamName(qrNow.team).replace(/[\\/:*?"<>|]/g,'')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 $('aForm').onsubmit=async e=>{
  e.preventDefault();const num=$('aNum').value?+$('aNum').value:null;
  const what=num?`${num}번 기록`:'반 전체 기록';
@@ -647,6 +744,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('resize',resize);
 
 loadPrefs();
+{const c=(new URLSearchParams(location.search).get('c')||'').toUpperCase(); // QR로 들어오면 참가 코드가 저절로 들어감
+ if(/^[A-Z0-9]{6}$/.test(c)){if(c!==sel.code){sel.code=c;sel.num='';sel.team=null;savePrefs()}if(!sel.num)$('num').focus()}}
 $('code').value=sel.code;$('num').value=sel.num;
 resize();renderMenu();checkCode();
 requestAnimationFrame(frame);
