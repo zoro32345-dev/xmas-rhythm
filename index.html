@@ -269,11 +269,17 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LEAD=2.6;
 const API='https://yhfvvsenuqnfdtcjlnbz.supabase.co/rest/v1/rpc/',KEY='sb_publishable_UXXwHR9NtmI1_BVSnELuJg_RkvCOO79';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 인터넷이 잠깐 끊기면 두 번 더 시도 (팀 만들기는 두 번 만들어질 수 있어 한 번만)
 async function rpc(fn,body){
- const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
- const j=await r.json().catch(()=>null);
- if(!r.ok)throw new Error(j?.message||('HTTP '+r.status));
- return j;
+ for(let n=1;;n++){
+  try{
+   const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
+   let r,j;
+   try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});j=await r.json().catch(()=>undefined)}finally{clearTimeout(to)}
+   if(!r.ok||j===undefined){const e=new Error(j?.message||('HTTP '+r.status));e.server=r.status>=400&&r.status<500&&r.status!==429;throw e}
+   return j;
+  }catch(e){if(e.server||n>=3||fn==='xmas_create_team')throw e;await new Promise(z=>setTimeout(z,n*1200))}
+ }
 }
 
 // ---------- 그림 ----------
@@ -573,7 +579,7 @@ function checkCode(){
  if(!sel.team){m.className='';m.textContent='코드 확인 중…'}
  ct=setTimeout(async()=>{
   try{const r=await rpc('xmas_team',{p_code:code});if(code!==sel.code)return;
-   if(r&&r.code){sel.team={s:r.s,c:r.c};sel.code=$('code').value=r.code;showJoin()}
+   if(r&&r.code){sel.team={s:r.s,c:r.c};sel.code=$('code').value=r.code;showJoin();flush()}
    else{sel.team=null;showJoin();m.className='bad';m.textContent='없는 참가 코드예요. 선생님께 다시 확인해 주세요'}
    savePrefs();
   }catch{if(!sel.team){m.className='bad';m.textContent='인터넷 연결을 확인해 주세요'}}
@@ -675,11 +681,29 @@ $('aForm').onsubmit=async e=>{
 
 // ---------- 순위표 ----------
 let board=null,bTab='all',bTimer=0;
+let bLoad=false;
 async function loadBoard(){
- $('dbs').textContent='순위표 불러오는 중…';
+ if(bLoad)return;bLoad=true;
+ if(!board)$('dbs').textContent='순위표 불러오는 중…';
  try{board=await rpc('xmas_board');$('dbs').textContent='30초마다 새로 고쳐져요.';renderBoard()}
- catch{$('dbs').textContent='순위표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
+ catch{$('dbs').textContent=board?'잠깐 연결이 끊겨서 조금 전 순위를 보여 주고 있어요. 곧 다시 불러와요.':'아직 순위표를 못 불러왔어요. 곧 다시 시도할게요.'}
+ bLoad=false;
 }
+// 못 올린 기록은 기기에 두었다가 연결되면(또는 새 코드를 넣으면) 저절로 올림
+let pend=[],pBusy=false;
+try{const a=JSON.parse(localStorage.getItem('xmas-rhythm-pend')||'[]');if(Array.isArray(a))pend=a.slice(-20)}catch{}
+function savePend(){try{localStorage.setItem('xmas-rhythm-pend',JSON.stringify(pend))}catch{}}
+async function flush(){
+ if(pBusy||!pend.length)return;pBusy=true;let sent=0;
+ for(const p of[...pend]){
+  const code=p.p_code||(sel.team&&codeOk(sel.code)?sel.code:'');if(!code)continue;
+  try{await rpc('xmas_play',{...p,p_code:code});sent++;pend=pend.filter(x=>x!==p)}
+  catch(e){if(!e.server)break;if(/no team/.test(e.message))p.p_code='';else pend=pend.filter(x=>x!==p)}
+ }
+ savePend();pBusy=false;
+ if(sent&&!$('result').hidden)$('saved').textContent='못 올렸던 기록을 순위표에 올렸어요.';
+}
+addEventListener('online',flush);setInterval(()=>{if(state!=='play')flush()},30000);
 function standings(){
  if(!board)return[];
  const T={};for(const t of board.teams||[])T[t.id]={s:String(t.s),c:String(t.c)};
@@ -759,9 +783,15 @@ async function finish(){
  const sv=$('saved');sv.hidden=false;$('result').hidden=false;
  if(!ranked()){sv.textContent='연습 기록이라 순위표에는 올라가지 않았어요.';return}
  sv.textContent='순위표에 올리는 중…';
- try{const nb=await rpc('xmas_play',{p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr});
-  sv.textContent=nb?`${meName()}, 이 곡 새 최고 기록! 순위표에는 가장 높은 기록 하나가 나와요.`:'이 곡의 내 최고 기록보다 낮아서 그대로 두었어요.'}
- catch{sv.textContent='순위표에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'}
+ const rec={p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr};
+ try{const nb=await rpc('xmas_play',rec);
+  sv.textContent=nb?`${meName()}, 이 곡 새 최고 기록! 순위표에는 가장 높은 기록 하나가 나와요.`:'이 곡의 내 최고 기록보다 낮아서 그대로 두었어요.';flush()}
+ catch(e){
+  const gone=/no team/.test(e.message);
+  if(gone){rec.p_code='';sel.team=null;sel.code=$('code').value='';savePrefs();noQuery();checkCode()}
+  if(gone||!e.server){pend=[...pend,rec].slice(-20);savePend()}
+  sv.textContent=gone?'우리 반 코드가 바뀌었어요. 노래 고르기로 가서 새 코드를 넣으면 이 기록도 올라가요.':e.server?'순위표에 올리지 못했어요. 선생님께 알려 주세요.':'인터넷이 잠깐 끊겼어요. 연결되면 이 기록을 저절로 올릴게요.';
+ }
 }
 $('start').onclick=start;$('again').onclick=start;$('back').onclick=toMenu;$('quit').onclick=toMenu;
 $('pz').onclick=pause;$('resume').onclick=resume;
