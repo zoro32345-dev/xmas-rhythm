@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>크리스마스 선물 리듬</title>
-<meta name="description" content="학급 팀 대항 크리스마스 리듬 게임. 선생님이 반 팀을 만들고, 학생은 참가 코드와 번호로 들어와 학급·학교·개인 순위를 겨뤄요.">
+<meta name="description" content="학급 팀 대항 크리스마스 리듬 게임. 선생님이 반 팀을 만들고, 학생은 참가 코드와 닉네임으로 들어와 학급·학교·개인 순위를 겨뤄요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -66,7 +66,14 @@ h2{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:700}
 .opt[aria-pressed=true] span{color:#ffe3e7}
 .who{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .who label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
-.who input{width:100%;text-transform:uppercase}
+.who{align-items:end}
+.who input,#joinBox input{width:100%}
+#aCode,#qIn,#code{text-transform:uppercase}
+#code{font-size:26px;letter-spacing:.15em;text-align:center}
+.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.team{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.team .link{flex:none}
+#nickMsg.bad{color:#ff9aa8}
 #teamMsg{margin:8px 0 0;font-weight:700;color:var(--gold);min-height:24px}
 #teamMsg.bad{color:#ff9aa8}
 .go{width:100%;margin-top:18px;min-height:58px;font-size:26px;background:var(--red);border-color:#ff8494;color:#fff;box-shadow:0 5px 0 #8f1b2b}
@@ -105,7 +112,10 @@ ol.rest small{color:var(--mut)}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 @media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs .opt{text-align:center;padding:8px 4px;font-size:18px}
-#bSong{width:100%;margin-top:8px}
+#bMode{margin-top:18px}
+#bSong{margin-top:8px}
+#bMode .opt{text-align:center;font-size:18px}
+#bSong .opt{text-align:center;padding:6px 4px;font-size:15px;word-break:keep-all}
 #dbs{font-size:13px;color:var(--mut);margin:10px 0 0}
 #qr{background:#fff;color:#0d2e26}
 .qrbox{display:flex;flex-wrap:wrap;gap:16px 44px;align-items:center;justify-content:center;width:100%;margin:auto}
@@ -141,11 +151,14 @@ ol.rest small{color:var(--mut)}
     <div class="card">
       <div class="top"><img src="img/mascot.webp" alt=""><div><h1 class="dh">크리스마스 선물 리듬</h1><p class="lead">반 친구들과 함께 점수를 모아 다른 반, 다른 학교와 겨뤄요.</p></div></div>
       <h2>우리 반 참가</h2>
+      <div id="joinBox"><label for="code" class="lb">참가 코드 (숫자 4자리)</label><input id="code" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="예: 4827"></div>
+      <div class="team"><p id="teamMsg" role="status"></p><button id="chg" class="link" hidden>다른 반으로</button></div>
       <div class="who">
-        <div><label for="code">참가 코드 (선생님께 받기)</label><input id="code" autocomplete="off" maxlength="6" placeholder="예: K7M2QX"></div>
+        <div><label for="nick">닉네임 (8글자까지)</label><input id="nick" autocomplete="off" maxlength="8" placeholder="예: 반짝별"></div>
         <div><label for="num">내 번호</label><input id="num" type="number" inputmode="numeric" min="1" max="40" placeholder="예: 7"></div>
       </div>
-      <p id="teamMsg"></p>
+      <p class="hint" id="nickMsg" role="status">순위표에 보이는 이름이에요. 진짜 이름은 쓰지 마세요.</p>
+      <button id="swap" class="link" hidden>다음 친구가 하기 (닉네임·번호 비우기)</button>
       <h2>노래</h2>
       <div class="grid" id="songs"></div>
       <h2>난이도</h2>
@@ -175,14 +188,14 @@ ol.rest small{color:var(--mut)}
       </div>
       <p id="tMsg" class="hint"></p>
       <h2>우리 반 접속 QR</h2>
-      <p class="hint" style="margin-top:0">이미 만든 팀은 참가 코드만 넣으면 QR이 나와요. 아이들은 QR을 찍고 자기 번호만 넣으면 돼요.</p>
+      <p class="hint" style="margin-top:0">이미 만든 팀은 참가 코드만 넣으면 QR이 나와요. 아이들은 QR을 찍고 닉네임과 번호만 넣으면 돼요. 예전 6자리 코드를 넣어도 새 4자리 코드로 나와요.</p>
       <form id="qForm" class="who" style="margin-top:8px">
         <input id="qIn" maxlength="6" autocomplete="off" aria-label="QR로 만들 참가 코드" placeholder="참가 코드" required>
         <button id="qMake">QR 만들기</button>
       </form>
       <p id="qMsg" class="hint" role="status"></p>
       <h2>기록 관리</h2>
-      <p class="hint" style="margin-top:0">장난 기록을 지울 때 써요. 번호를 비우면 반 전체 기록이 지워져요.</p>
+      <p class="hint" style="margin-top:0">장난 기록을 지울 때 써요. 닉네임도 함께 지워져요. 번호를 비우면 반 전체 기록이 지워져요.</p>
       <form id="aForm" class="who" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">
         <div><label for="aCode">참가 코드</label><input id="aCode" maxlength="6" required></div>
         <div><label for="aPin">비밀번호</label><input id="aPin" type="password" inputmode="numeric" maxlength="8" required autocomplete="off"></div>
@@ -200,7 +213,7 @@ ol.rest small{color:var(--mut)}
       <div class="qrinfo">
         <h1 class="dh">크리스마스 선물 리듬</h1>
         <div id="qrTeam" class="dh"></div>
-        <ol><li>카메라로 QR을 찍어요</li><li>내 번호를 넣어요</li><li>노래를 고르고 시작!</li></ol>
+        <ol><li>카메라로 QR을 찍어요</li><li>닉네임과 번호를 넣어요</li><li>노래를 고르고 시작!</li></ol>
         <div>참가 코드</div><div id="qrCode" class="dh"></div>
         <div class="row"><button id="qrSave">그림 저장</button><button id="qrPr">인쇄</button><button id="qrClose">닫기</button></div>
       </div>
@@ -237,7 +250,8 @@ ol.rest small{color:var(--mut)}
         <button class="opt dh" data-b="all">전체 개인</button>
         <button class="opt dh" data-b="mine">우리 반</button>
       </div>
-      <select id="bSong" aria-label="노래 고르기"></select>
+      <div class="grid" id="bMode"><button class="opt dh" data-m="all">모든 노래 합계</button><button class="opt dh" data-m="one">노래 한 곡 순위</button></div>
+      <div class="grid d4" id="bSong" role="group" aria-label="노래 고르기"></div>
       <div class="pod" id="pod"></div>
       <ol class="rest" id="rest"></ol>
       <p id="dbs"></p>
@@ -303,9 +317,9 @@ const SONGS=[
 const CHORD={C:[55,60,64],F:[57,60,65],G:[55,59,62],D:[54,57,62],A:[57,61,64],B:[54,59,63],E:[56,59,64],Em:[55,59,64],Am:[57,60,64],Dm:[57,62,65]};
 const ROOT={C:36,F:41,G:43,D:38,A:33,B:35,E:40,Em:40,Am:33,Dm:38};
 const DIFF={
- easy:{name:'쉬움',sub:'버튼 3개 · 느리게',codes:['KeyD','KeyF','KeyJ'],lbl:['D','F','J'],speed:2.2,gap:1,tempo:.88},
- normal:{name:'보통',sub:'버튼 4개',codes:['KeyD','KeyF','KeyJ','KeyK'],lbl:['D','F','J','K'],speed:1.65,gap:.5,tempo:1},
- hard:{name:'어려움',sub:'버튼 5개 · 빠르게',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.2,gap:0,tempo:1.1}
+ easy:{name:'쉬움',mult:1,sub:'버튼 3개 · 점수 ×1',codes:['KeyD','KeyF','KeyJ'],lbl:['D','F','J'],speed:2.2,gap:1,tempo:.88},
+ normal:{name:'보통',mult:1.5,sub:'버튼 4개 · 점수 ×1.5',codes:['KeyD','KeyF','KeyJ','KeyK'],lbl:['D','F','J','K'],speed:1.65,gap:.5,tempo:1},
+ hard:{name:'어려움',mult:2,sub:'버튼 5개 · 점수 ×2',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.2,gap:0,tempo:1.1}
 };
 const PAL={r:{c:'#d92f45',lid:'#f0566a',rib:'#f2c14e'},g:{c:'#1f8a55',lid:'#35b072',rib:'#f2c14e'},y:{c:'#e3ad35',lid:'#f6d273',rib:'#d92f45'}};
 const LANEPAL={3:'ryg',4:'rggr',5:'rgygr'};
@@ -313,7 +327,7 @@ const JUDGE={per:['완벽해요!',300,'#fff4d6'],gre:['좋아요!',200,'#bdf0d2'
 const CHEERS=['북극곰이 신났어요!','산타가 감동했어요!','눈사람이 춤춰요!','메리 크리스마스!','선물이 쏟아져요!'];
 const NAMES={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 
-const sel={song:'jingle',diff:'normal',code:'',num:'',team:null};
+const sel={song:'jingle',diff:'normal',code:'',num:'',team:null,nick:''};
 let state='menu',S=null,st=0,stats=null,ac=null,master=null,noise=null,evI=0;
 const G={flash:[],parts:[],snow:[]};
 let W=0,H=0,dpr=1,bg=null;
@@ -489,7 +503,7 @@ function frame(){
    $('barI').style.width=Math.min(100,t/S.end*100)+'%';
    $('ready').hidden=t>LEAD-.35;
    for(const s of S.sec)if(!s.on&&t>=s.t-.5){s.on=1;banner(s.txt,true)}
-   const R=S.roll;if(!R.done&&t>R.e+.1){R.done=1;if(R.taps)banner(`썰매 종 ${R.taps}번! +${(R.taps*50).toLocaleString('ko-KR')}`)}
+   const R=S.roll;if(!R.done&&t>R.e+.1){R.done=1;if(R.taps)banner(`썰매 종 ${R.taps}번! +${(Math.min(R.taps,ROLLMAX)*50*S.D.mult).toLocaleString('ko-KR')}`)}
    $('fev').hidden=!fever;
    if(t>S.end)finish();
   }
@@ -500,7 +514,7 @@ function frame(){
 }
 
 // ---------- 판정 ----------
-function addScore(p){stats.score+=p*(now()<stats.fever?2:1);$('score').firstChild.nodeValue=stats.score.toLocaleString('ko-KR')}
+function addScore(p){stats.score+=Math.round(p*S.D.mult*(now()<stats.fever?2:1));$('score').firstChild.nodeValue=stats.score.toLocaleString('ko-KR')}
 function judge(k){
  const[txt,pts,col]=JUDGE[k];
  stats[k]++;
@@ -517,39 +531,60 @@ function judge(k){
 }
 let bt;function banner(s,sec){const b=$('banner');b.textContent=s;b.classList.toggle('sec',!!sec);b.hidden=false;clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,1500)}
 function sparks(x,y,cols){if(RM)return;for(let i=0;i<12;i++){const a=Math.random()*Math.PI-Math.PI,v=120+Math.random()*220;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:4+Math.random()*5,c:cols[i%cols.length]})}}
+// 연타 막기: 노트가 없는데 누르면 감점하고 연속 기록을 끊음. 썰매 종은 20번까지만 점수
+const ROLLMAX=20,lastHit=[];
+function ghost(l,t){
+ const c=S.chart,R=S.roll;
+ if(t<c[0].t-1||t>c[c.length-1].t+.16||(t>R.t-.6&&t<R.e+1)||(t>=lastHit[l]&&t-lastHit[l]<.15))return; // 시작 전, 연타 구간 앞뒤, 손 떨림은 봐줌
+ stats.ghost++;stats.combo=0;const p=100*S.D.mult;stats.score=Math.max(0,stats.score-p);
+ $('score').firstChild.nodeValue=stats.score.toLocaleString('ko-KR');
+ $('jw').textContent=`헛손질! -${p}`;$('jw').style.color='#ff9aa8';$('cn').textContent='';$('cl').textContent='';
+}
 function press(l){
  if(state!=='play'||l<0||l>=S.L)return;
  G.flash[l]=performance.now();
  const t=now(),w=wAt(G.hit),x=G.cx-w/2+w/S.L*(l+.5),R=S.roll;
- if(!R.done&&t>=R.t-.05&&t<=R.e+.1){R.taps++;addScore(50);chime(84+(R.taps%5)*2);sparks(x,G.hit,['#f2c14e','#fff3c4']);return}
+ if(!R.done&&t>=R.t-.05&&t<=R.e+.1){R.taps++;if(R.taps<=ROLLMAX)addScore(50);chime(84+(R.taps%5)*2);sparks(x,G.hit,['#f2c14e','#fff3c4']);return}
  let best=null;
  for(const n of S.chart){if(n.t-t>.16)break;if(n.hit||n.lane!==l)continue;if(Math.abs(n.t-t)<=.16){best=n;break}}
- if(!best)return;
- best.hit=1;const d=Math.abs(best.t-t),k=d<=.06?'per':d<=.11?'gre':'goo';
+ if(!best){ghost(l,t);return}
+ best.hit=1;lastHit[l]=t;const d=Math.abs(best.t-t),k=d<=.06?'per':d<=.11?'gre':'goo';
  judge(k);if(best.kind==='gift')chime(k==='per'?96:91);
  const col=PAL[LANEPAL[S.L][l]];sparks(x,G.hit,best.kind==='gift'?[col.c,col.rib,'#fff3c4']:['#f2c14e','#ffffff','#e2354b']);
 }
 
 // ---------- 팀 참가 ----------
-function savePrefs(){try{localStorage.setItem('xmas-rhythm-me2',JSON.stringify({code:sel.code,num:sel.num,team:sel.team}))}catch{}}
-function loadPrefs(){try{const o=JSON.parse(localStorage.getItem('xmas-rhythm-me2')||'{}');if(typeof o.code==='string')sel.code=o.code;if(o.num)sel.num=String(o.num);if(o.team&&typeof o.team.s==='string')sel.team=o.team}catch{}}
+function savePrefs(){try{localStorage.setItem('xmas-rhythm-me2',JSON.stringify({code:sel.code,num:sel.num,nick:sel.nick,team:sel.team}))}catch{}}
+function loadPrefs(){try{const o=JSON.parse(localStorage.getItem('xmas-rhythm-me2')||'{}');if(typeof o.code==='string')sel.code=o.code;if(o.num)sel.num=String(o.num);if(typeof o.nick==='string')sel.nick=o.nick;if(o.team&&typeof o.team.s==='string')sel.team=o.team}catch{}}
 const numOk=()=>{const n=+sel.num;return Number.isInteger(n)&&n>=1&&n<=40};
 const teamName=t=>t?`${t.s} ${t.c}`:'';
 let ct;
+const codeOk=c=>/^([0-9]{4}|[A-Z0-9]{6})$/.test(c);
+const nickOk=k=>/^[가-힣A-Za-z0-9 ]{1,8}$/.test(k)&&!/시발|씨발|씨팔|시팔|병신|개새|새끼|지랄|좆|존나|졸라|미친놈|미친년|꺼져|섹스|느금|니애미|엠창|창녀|fuck|shit|sex|bitch/i.test(k.replace(/ /g,''));
+const meName=()=>nickOk(sel.nick)?sel.nick:`${+sel.num}번`;
+function showJoin(){ // 반이 정해지면 코드 칸을 숨김
+ const m=$('teamMsg'),t=sel.team;$('joinBox').hidden=!!t;$('chg').hidden=!t;$('swap').hidden=!(t&&(sel.num||sel.nick));
+ if(t){m.className='';m.textContent=`${teamName(t)}${numOk()?' · '+meName()+' 참가!':' · 번호를 넣어 주세요'}`}
+}
 function checkCode(){
- clearTimeout(ct);const code=sel.code,m=$('teamMsg');
- if(code.length<6){sel.team=null;m.className='';m.textContent=code?'참가 코드는 6자리예요':'코드 없이 하면 연습 모드예요 (순위표에 안 올라가요)';return}
- m.className='';m.textContent='코드 확인 중…';
+ clearTimeout(ct);const code=sel.code,m=$('teamMsg');showJoin();
+ if(!codeOk(code)){sel.team=null;showJoin();m.className='';m.textContent=code?'참가 코드는 숫자 4자리예요':'코드 없이 하면 연습 모드예요 (순위표에 안 올라가요)';return}
+ if(!sel.team){m.className='';m.textContent='코드 확인 중…'}
  ct=setTimeout(async()=>{
-  try{const r=await rpc('xmas_team_info',{p_code:code});if(code!==sel.code)return;
-   if(r&&r[0]){sel.team={s:r[0].school,c:r[0].class_name};m.textContent=`${teamName(sel.team)} 팀으로 참가해요${numOk()?'':' · 번호를 넣어 주세요'}`}
-   else{sel.team=null;m.className='bad';m.textContent='없는 참가 코드예요. 선생님께 다시 확인해 주세요'}
+  try{const r=await rpc('xmas_team',{p_code:code});if(code!==sel.code)return;
+   if(r&&r.code){sel.team={s:r.s,c:r.c};sel.code=$('code').value=r.code;showJoin()}
+   else{sel.team=null;showJoin();m.className='bad';m.textContent='없는 참가 코드예요. 선생님께 다시 확인해 주세요'}
    savePrefs();
-  }catch{m.className='bad';m.textContent='인터넷 연결을 확인해 주세요'}
+  }catch{if(!sel.team){m.className='bad';m.textContent='인터넷 연결을 확인해 주세요'}}
  },350);
 }
-$('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');sel.code=e.target.value;sel.team=null;savePrefs();if(location.search)try{history.replaceState(null,'',location.pathname)}catch{}checkCode()};
-$('num').oninput=e=>{sel.num=e.target.value.trim();savePrefs();if(sel.team)$('teamMsg').textContent=`${teamName(sel.team)} 팀으로 참가해요${numOk()?'':' · 번호를 넣어 주세요'}`};
+const noQuery=()=>{if(location.search)try{history.replaceState(null,'',location.pathname)}catch{}};
+$('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');sel.code=e.target.value;sel.team=null;savePrefs();noQuery();checkCode()};
+$('num').oninput=e=>{sel.num=e.target.value.trim();savePrefs();showJoin()};
+$('nick').oninput=e=>{sel.nick=e.target.value.trim();savePrefs();showJoin()};
+$('nick').onchange=()=>{const bad=sel.nick&&!nickOk(sel.nick);$('nickMsg').className=bad?'hint bad':'hint';$('nickMsg').textContent=bad?'이 닉네임은 쓸 수 없어요. 바른 말로, 한글·영어·숫자만 써 주세요.':'순위표에 보이는 이름이에요. 진짜 이름은 쓰지 마세요.'};
+$('chg').onclick=()=>{sel.code=$('code').value='';sel.team=null;savePrefs();noQuery();checkCode();$('code').focus()};
+$('swap').onclick=()=>{sel.num=sel.nick=$('num').value=$('nick').value='';savePrefs();$('nick').onchange();showJoin();$('nick').focus()};
 
 // 선생님: 팀 만들기, 기록 지우기
 $('openTeacher').onclick=()=>{$('teacher').hidden=false;$('tForm').hidden=false;$('tDone').hidden=true;$('tMsg').textContent='';$('qMsg').textContent='';if(sel.team)$('qIn').value=sel.code};
@@ -610,17 +645,17 @@ function poster(){
  const line=(t,y,size,col)=>{do x.font=`${size}px "Do Hyeon","Noto Sans KR",sans-serif`;while(x.measureText(t).width>900&&(size-=2)>16);x.fillStyle=col;x.fillText(t,500,y)};
  line('크리스마스 선물 리듬',120,88,'#0d2e26');line(teamName(qrNow.team),200,58,'#b3203a');
  paintQr(x,qrNow.m,90,220,20);
- line('1. QR 찍기   2. 내 번호 넣기   3. 시작!',1115,50,'#0d2e26');line('참가 코드  '+qrNow.code,1225,76,'#b3203a');line(SITE,1310,34,'#0d2e26');
+ line('1. QR 찍기   2. 닉네임·번호 넣기   3. 시작!',1115,50,'#0d2e26');line('참가 코드  '+qrNow.code,1225,76,'#b3203a');line(SITE,1310,34,'#0d2e26');
  return c;
 }
 $('tQr').onclick=()=>showQr($('tCode').textContent,newTeam);
 $('qIn').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('qMsg').textContent=''};
 $('qForm').onsubmit=async e=>{
  e.preventDefault();const code=$('qIn').value,btn=$('qMake');
- if(code.length!==6){$('qMsg').textContent='참가 코드는 6자리예요';return}
+ if(!codeOk(code)){$('qMsg').textContent='참가 코드는 숫자 4자리예요';return}
  btn.disabled=true;$('qMsg').textContent='코드 확인 중…';
- try{const r=await rpc('xmas_team_info',{p_code:code});
-  if(r&&r[0]){$('qMsg').textContent='';showQr(code,{s:r[0].school,c:r[0].class_name})}else $('qMsg').textContent='없는 참가 코드예요. 다시 확인해 주세요'}
+ try{const r=await rpc('xmas_team',{p_code:code});
+  if(r&&r.code){$('qMsg').textContent='';$('qIn').value=r.code;showQr(r.code,{s:r.s,c:r.c})}else $('qMsg').textContent='없는 참가 코드예요. 다시 확인해 주세요'}
  catch{$('qMsg').textContent='QR을 만들지 못했어요. 인터넷 연결을 확인해 주세요'}
  btn.disabled=false;
 };
@@ -647,18 +682,19 @@ async function loadBoard(){
 function standings(){
  if(!board)return[];
  const T={};for(const t of board.teams||[])T[t.id]={s:String(t.s),c:String(t.c)};
+ const NK={};for(const x of board.names||[])NK[x.t+'-'+x.n]=String(x.k);
  const per={};
  for(const r of board.rows||[]){
   if(!T[r.t]||(bSong!=='all'&&r.g!==bSong))continue;
-  const k=r.t+'-'+r.n,p=per[k]??={t:r.t,n:r.n,pts:0};p.pts+=+r.p||0;
+  const k=r.t+'-'+r.n,p=per[k]??={t:r.t,n:r.n,k:NK[k]||'',pts:0};p.pts+=+r.p||0;
  }
  const ppl=Object.values(per).map(p=>({...p,team:T[p.t]}));
  const myT=sel.team&&sel.code;
- if(bTab==='all')return ppl.map(p=>({name:`${p.team.s} ${p.team.c} ${p.n}번`,pts:p.pts,sub:''}));
+ if(bTab==='all')return ppl.map(p=>({name:p.k||`${p.n}번`,pts:p.pts,sub:` · ${p.team.s} ${p.team.c}`,me:myT&&p.team.s===sel.team.s&&p.team.c===sel.team.c&&p.n===+sel.num}));
  if(bTab==='mine'){
   if(!sel.team)return null;
   const mine=board.teams.find(t=>t.s===sel.team.s&&t.c===sel.team.c);
-  return ppl.filter(p=>mine&&p.t===mine.id).map(p=>({name:`${p.n}번`,pts:p.pts,sub:'',me:String(p.n)===String(+sel.num)}));
+  return ppl.filter(p=>mine&&p.t===mine.id).map(p=>({name:p.k||`${p.n}번`,pts:p.pts,sub:p.k?` · ${p.n}번`:'',me:String(p.n)===String(+sel.num)}));
  }
  const cls={};for(const p of ppl){const x=cls[p.t]??={team:p.team,pts:0,n:0};x.pts+=p.pts;x.n++}
  if(bTab==='class')return Object.values(cls).map(x=>({name:`${x.team.s} ${x.team.c}`,pts:x.pts,sub:` · ${x.n}명`,me:myT&&x.team.s===sel.team.s&&x.team.c===sel.team.c}));
@@ -668,42 +704,48 @@ function standings(){
 const crown='<svg class="crown" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28 2 6l12 10L24 2l10 14L46 6l-2 22z" fill="#f2c14e" stroke="#9c7419" stroke-width="2"/><circle cx="24" cy="20" r="3.5" fill="#e2354b"/></svg>';
 function renderBoard(){
  for(const b of document.querySelectorAll('[data-b]'))b.setAttribute('aria-pressed',b.dataset.b===bTab);
+ for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',(b.dataset.m==='all')===(bSong==='all'));
+ for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===bSong);
+ $('bSong').hidden=bSong==='all';
+ if(!board){$('pod').innerHTML=$('rest').innerHTML='';return}
  let list=standings();
  if(list===null){$('pod').innerHTML='';$('rest').innerHTML='<li style="display:block;color:var(--mut)">참가 코드를 넣으면 우리 반 순위를 볼 수 있어요.</li>';return}
  list=list.sort((a,b)=>b.pts-a.pts);
- const slot=(i,cls)=>{const x=list[i];return`<div class="pl ${cls}${x?'':' empty'}">${i===0&&x?crown:''}<div class="nm dh">${x?esc(x.name):'&nbsp;'}</div><div class="pt">${x?x.pts.toLocaleString('ko-KR')+'점'+esc(x.sub):'&nbsp;'}</div><div class="blk dh">${i+1}</div></div>`};
+ const slot=(i,cls)=>{const x=list[i];return`<div class="pl ${cls}${x?'':' empty'}">${i===0&&x?crown:''}<div class="nm dh">${x?esc(x.name):'&nbsp;'}</div><div class="pt">${x?x.pts.toLocaleString('ko-KR')+'점'+(x.sub?'<br>'+esc(x.sub.replace(' · ','')):''):'&nbsp;'}</div><div class="blk dh">${i+1}</div></div>`};
  $('pod').innerHTML=slot(1,'r2')+slot(0,'r1')+slot(2,'r3');
  $('rest').innerHTML=list.slice(3,100).map((x,i)=>`<li class="${x.me?'me':''}"><b class="dh">${i+4}</b><span>${esc(x.name)}<small>${esc(x.sub)}</small></span><span>${x.pts.toLocaleString('ko-KR')}점</span></li>`).join('')||(list.length?'':'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 기록을 세워 보세요!</li>');
 }
-function openBoard(){$('bSong').value=bSong;$('board').hidden=false;if(board)renderBoard();loadBoard();clearInterval(bTimer);bTimer=setInterval(()=>{if(!$('board').hidden)loadBoard()},30000)}
-$('bSong').innerHTML='<option value="all">모든 노래 합계</option>'+SONGS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-$('bSong').onchange=e=>{bSong=e.target.value;renderBoard()};
+function openBoard(){$('board').hidden=false;renderBoard();loadBoard();clearInterval(bTimer);bTimer=setInterval(()=>{if(!$('board').hidden)loadBoard()},30000)}
+$('bSong').innerHTML=SONGS.map(s=>`<button class="opt dh" data-g="${s.id}">${s.name}</button>`).join('');
+$('bSong').onclick=e=>{const b=e.target.closest('[data-g]');if(b){bSong=b.dataset.g;renderBoard()}};
+$('bMode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){bSong=b.dataset.m==='all'?'all':bSong==='all'?sel.song:bSong;renderBoard()}};
 for(const b of document.querySelectorAll('[data-b]'))b.onclick=()=>{bTab=b.dataset.b;renderBoard()};
 $('bClose').onclick=()=>{$('board').hidden=true;clearInterval(bTimer)};
-$('openBoard').onclick=openBoard;$('rBoard').onclick=openBoard;
+$('openBoard').onclick=openBoard;$('rBoard').onclick=()=>{bSong=S.song.id;openBoard()};
 
 // ---------- 메뉴와 흐름 ----------
 function renderMenu(){
  $('songs').innerHTML=SONGS.map(s=>`<button class="opt" data-s="${s.id}" aria-pressed="${s.id===sel.song}"><b class="dh">${s.name}</b><span>${s.en}</span></button>`).join('');
  $('diffs').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button class="opt" data-d="${k}" aria-pressed="${k===sel.diff}"><b class="dh">${d.name}</b><span>${d.sub}</span></button>`).join('');
- $('keys').innerHTML='키보드: '+DIFF[sel.diff].lbl.map(k=>`<kbd>${k}</kbd>`).join(' ')+' · 태블릿·전자칠판은 아래 버튼을 터치';
+ $('keys').innerHTML='키보드: '+DIFF[sel.diff].lbl.map(k=>`<kbd>${k}</kbd>`).join(' ')+' · 태블릿·전자칠판은 아래 버튼을 터치<br>선물이 없을 때 마구 누르면 점수가 깎여요!';
  S=build(SONGS.find(s=>s.id===sel.song),sel.diff);
 }
 $('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sel.song=b.dataset.s;renderMenu()}};
 $('diffs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel.diff=b.dataset.d;renderMenu()}};
 function stopAudio(){if(master){try{master.disconnect()}catch{}master=null}}
-const ranked=()=>sel.team&&numOk()&&sel.code.length===6;
+const ranked=()=>sel.team&&numOk()&&codeOk(sel.code);
 async function start(){
+ if(sel.team&&!numOk()){$('teamMsg').className='bad';$('teamMsg').textContent='내 번호(1~40)를 넣어야 시작할 수 있어요';$('menu').scrollTop=0;$('num').focus();return}
  audio();try{await ac.resume()}catch{}
  stopAudio();
  S=build(SONGS.find(s=>s.id===sel.song),sel.diff);
- stats={score:0,combo:0,max:0,per:0,gre:0,goo:0,miss:0,fever:-1};
+ stats={score:0,combo:0,max:0,per:0,gre:0,goo:0,miss:0,ghost:0,fever:-1};lastHit.length=0;
  master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
  st=ac.currentTime+.15;evI=0;
  G.flash=[];G.parts=[];
  for(const id of['menu','result','pause','board','teacher'])$(id).hidden=true;
  $('pz').hidden=false;$('ready').hidden=false;$('fev').hidden=true;
- $('nowT').textContent=S.song.name;$('nowD').textContent=S.D.name+' · '+(ranked()?`${teamName(sel.team)} ${+sel.num}번`:'연습 (기록 안 함)');
+ $('nowT').textContent=S.song.name;$('nowD').textContent=S.D.name+' · '+(ranked()?`${teamName(sel.team)} ${meName()}`:'연습 (기록 안 함)');
  $('score').firstChild.nodeValue='0';$('jw').textContent='';$('cn').textContent='';$('cl').textContent='';$('barI').style.width='0';
  state='play';pump();
 }
@@ -712,17 +754,17 @@ async function resume(){if(state!=='pause')return;$('pause').hidden=true;try{awa
 function toMenu(){stopAudio();if(ac&&ac.state==='suspended')ac.resume();state='menu';for(const id of['result','pause','board'])$(id).hidden=true;$('menu').hidden=false;$('pz').hidden=true;$('ready').hidden=true;$('fev').hidden=true;$('jw').textContent='';$('cn').textContent='';$('cl').textContent='';$('nowT').textContent='크리스마스 선물 리듬';$('nowD').textContent='노래를 골라 주세요';renderMenu()}
 async function finish(){
  state='result';$('pz').hidden=true;$('fev').hidden=true;
- const tot=S.chart.length,acc=(stats.per+stats.gre*.7+stats.goo*.4)/tot;
+ const tot=S.chart.length,acc=(stats.per+stats.gre*.7+stats.goo*.4-stats.ghost*.3)/tot;
  const gr=acc>=.95?'S':acc>=.85?'A':acc>=.7?'B':'C';
  const msg={S:'산타도 깜짝 놀란 완벽한 연주!',A:'북극곰처럼 신나는 실력이에요!',B:'선물을 많이 모았어요. 한 번 더?',C:'눈사람도 처음엔 작았어요. 다시 도전!'}[gr];
  $('rT').textContent=S.song.name+' · '+S.D.name;$('grade').textContent=gr;$('gmsg').textContent=msg;
- const rows=[['점수',stats.score.toLocaleString('ko-KR')],['최대 연속',stats.max+'개'],['완벽해요',stats.per],['좋아요',stats.gre],['괜찮아요',stats.goo],['놓쳤어요',stats.miss],['썰매 종',S.roll.taps+'번']];
+ const rows=[['점수',stats.score.toLocaleString('ko-KR')],['최대 연속',stats.max+'개'],['완벽해요',stats.per],['좋아요',stats.gre],['괜찮아요',stats.goo],['놓쳤어요',stats.miss],['헛손질',stats.ghost+'번'],['썰매 종',S.roll.taps+'번']];
  $('stats').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  const sv=$('saved');sv.hidden=false;$('result').hidden=false;
  if(!ranked()){sv.textContent='연습 기록이라 순위표에는 올라가지 않았어요.';return}
  sv.textContent='순위표에 올리는 중…';
- try{const nb=await rpc('xmas_submit',{p_code:sel.code,p_num:+sel.num,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr});
-  sv.textContent=nb?`${teamName(sel.team)} ${+sel.num}번 새 최고 기록! 순위표에 올렸어요.`:'내 최고 기록보다 낮아서 순위표는 그대로예요.'}
+ try{const nb=await rpc('xmas_play',{p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr});
+  sv.textContent=nb?`${meName()}, 새 최고 기록! 순위표에 올렸어요.`:'내 최고 기록보다 낮아서 순위표는 그대로예요.'}
  catch{sv.textContent='순위표에 올리지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
 $('start').onclick=start;$('again').onclick=start;$('back').onclick=toMenu;$('quit').onclick=toMenu;
@@ -733,7 +775,7 @@ addEventListener('keydown',e=>{
  if(e.repeat||!S||state!=='play')return;
  const l=S.D.codes.indexOf(e.code);
  if(l>=0){e.preventDefault();press(l)}
- else if(e.code==='Space'&&!S.roll.done){e.preventDefault();press(Math.floor(S.L/2))}
+ else if(e.code==='Space'&&now()>=S.roll.t-.05&&now()<=S.roll.e+.1){e.preventDefault();press(Math.floor(S.L/2))}
 });
 cv.addEventListener('pointerdown',e=>{
  if(state!=='play')return;e.preventDefault();
@@ -745,8 +787,8 @@ addEventListener('resize',resize);
 
 loadPrefs();
 {const c=(new URLSearchParams(location.search).get('c')||'').toUpperCase(); // QR로 들어오면 참가 코드가 저절로 들어감
- if(/^[A-Z0-9]{6}$/.test(c)){if(c!==sel.code){sel.code=c;sel.num='';sel.team=null;savePrefs()}if(!sel.num)$('num').focus()}}
-$('code').value=sel.code;$('num').value=sel.num;
+ if(codeOk(c)&&c!==sel.code){sel.code=c;sel.num=sel.nick='';sel.team=null;savePrefs()}}
+$('code').value=sel.code;$('num').value=sel.num;$('nick').value=sel.nick;if(sel.code&&!sel.num)$('nick').focus();
 resize();renderMenu();checkCode();
 requestAnimationFrame(frame);
 }
