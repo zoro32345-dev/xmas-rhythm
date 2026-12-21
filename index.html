@@ -680,6 +680,7 @@ $('aForm').onsubmit=async e=>{
 };
 
 // ---------- 순위표 ----------
+const TOPN=10;
 let board=null,bTab='all',bTimer=0;
 let bLoad=false;
 async function loadBoard(){
@@ -718,10 +719,12 @@ function standings(){
   const mine=board.teams.find(t=>t.s===sel.team.s&&t.c===sel.team.c);
   return ppl.filter(p=>mine&&p.t===mine.id).map(p=>({name:p.k||`${p.n}번`,pts:p.pts,gr:p.gr,rec:p.rec,sub:p.k?`${p.n}번`:'',me:String(p.n)===String(+sel.num)}));
  }
- const cls={};for(const p of ppl){const x=cls[p.t]??={team:p.team,pts:0,n:0};x.pts+=p.pts;x.n++}
- if(bTab==='class')return Object.values(cls).map(x=>({name:`${x.team.s} ${x.team.c}`,pts:x.pts,sub:`${x.n}명`,me:myT&&x.team.s===sel.team.s&&x.team.c===sel.team.c}));
- const sch={};for(const x of Object.values(cls)){const y=sch[x.team.s]??={name:x.team.s,pts:0,n:0};y.pts+=x.pts;y.n++}
- return Object.values(sch).map(y=>({name:y.name,pts:y.pts,sub:`${y.n}개 반`,me:myT&&y.name===sel.team.s}));
+ // 학급: 상위 10명 평균(10명이 안 돼도 10으로 나눔), 학교: 학급 점수 평균
+ const cls={};for(const p of ppl)(cls[p.t]??={team:p.team,all:[]}).all.push(p.pts);
+ const C=Object.values(cls).map(x=>({team:x.team,n:x.all.length,pts:Math.round(x.all.sort((a,b)=>b-a).slice(0,TOPN).reduce((a,b)=>a+b,0)/TOPN)}));
+ if(bTab==='class')return C.map(x=>({name:`${x.team.s} ${x.team.c}`,pts:x.pts,sub:`${x.n}명 참가`,me:myT&&x.team.s===sel.team.s&&x.team.c===sel.team.c}));
+ const sch={};for(const x of C){const y=sch[x.team.s]??={name:x.team.s,sum:0,n:0};y.sum+=x.pts;y.n++}
+ return Object.values(sch).map(y=>({name:y.name,pts:Math.round(y.sum/y.n),sub:`${y.n}개 반`,me:myT&&y.name===sel.team.s}));
 }
 const crown='<svg class="crown" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28 2 6l12 10L24 2l10 14L46 6l-2 22z" fill="#f2c14e" stroke="#9c7419" stroke-width="2"/><circle cx="24" cy="20" r="3.5" fill="#e2354b"/></svg>';
 const badge=x=>x.gr?`<span class="gr ${x.gr}" title="등급">${x.gr}</span>`:'';
@@ -733,7 +736,7 @@ function renderBoard(){
  if(list===null){$('pod').innerHTML='';$('rest').innerHTML='<li style="display:block;color:var(--mut)">참가 코드를 넣으면 우리 반 순위를 볼 수 있어요.</li>';return}
  list=list.sort((a,b)=>b.pts-a.pts);
  const my=list.findIndex(x=>x.me);
- $('bInfo').textContent=bTab==='class'||bTab==='school'?'한 사람의 가장 높은 점수 하나씩을 모두 더한 점수예요.':`${bTab==='all'?'게임에 참가한 사람':'우리 반'} ${list.length}명의 순위예요.${my>=0?` 나는 ${my+1}위!`:''}`;
+ $('bInfo').textContent=bTab==='class'?`반에서 점수가 높은 ${TOPN}명의 평균이에요. ${TOPN}명이 안 되면 빈자리는 0점으로 계산해요.`:bTab==='school'?'그 학교 학급 점수들의 평균이에요.':`${bTab==='all'?'게임에 참가한 사람':'우리 반'} ${list.length}명의 순위예요.${my>=0?` 나는 ${my+1}위!`:''}`;
  const slot=(i,cls)=>{const x=list[i];return`<div class="pl ${cls}${x?'':' empty'}">${i===0&&x?crown:''}<div class="nm dh">${x?esc(x.name):'&nbsp;'}</div><div class="pt">${x?`<b>${x.pts.toLocaleString('ko-KR')}점</b>${badge(x)}${x.rec?`<div>${esc(x.rec)}</div>`:''}${esc(x.sub)}`:'&nbsp;'}</div><div class="blk dh">${i+1}</div></div>`};
  $('pod').innerHTML=slot(1,'r2')+slot(0,'r1')+slot(2,'r3');
  $('rest').innerHTML=list.slice(3,500).map((x,i)=>`<li class="${x.me?'me':''}"><b class="dh">${i+4}</b><span>${esc(x.name)}<small>${esc([x.rec,x.sub].filter(Boolean).join(' · '))}</small></span><span class="sc">${badge(x)}${x.pts.toLocaleString('ko-KR')}점</span></li>`).join('')||(list.length?'':'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 기록을 세워 보세요!</li>');
