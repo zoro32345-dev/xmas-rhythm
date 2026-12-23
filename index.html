@@ -339,10 +339,10 @@ const DIFF={
  easy:{name:'쉬움',mult:1,sub:'버튼 3개 · 점수 ×1',codes:['KeyD','KeyF','KeyJ'],lbl:['D','F','J'],speed:2.2,gap:1,tempo:.88},
  normal:{name:'보통',mult:1.5,sub:'버튼 4개 · 점수 ×1.5',codes:['KeyD','KeyF','KeyJ','KeyK'],lbl:['D','F','J','K'],speed:1.65,gap:.5,tempo:1},
  hard:{name:'어려움',mult:2,sub:'버튼 5개 · 점수 ×2',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.2,gap:0,tempo:1.1},
- max:{name:'최고 난이도',mult:1,sub:'버튼 5개 · 두 개 동시에 누르기 · 클리어하면 보너스 최대 50만 점!',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.1,gap:0,tempo:1}
+ max:{name:'최고 난이도',mult:1,sub:'버튼 5개 · 두 개 동시에 누르기 · 클리어하면 보너스 최대 25만 점!',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.1,gap:0,tempo:1}
 };
 // 최고 난이도 곡을 클리어(B 이상)하면 받는 보너스 (화면에 보이는 점수 기준)
-const BONUS={S:500000,A:300000,B:200000};
+const BONUS={S:250000,A:200000,B:150000};
 const curSong=()=>SONGS.find(s=>s.id===sel.song),curDiff=()=>curSong().only||sel.diff;
 const PAL={r:{c:'#d92f45',lid:'#f0566a',rib:'#f2c14e'},g:{c:'#1f8a55',lid:'#35b072',rib:'#f2c14e'},y:{c:'#e3ad35',lid:'#f6d273',rib:'#d92f45'}};
 const LANEPAL={3:'ryg',4:'rggr',5:'rgygr'};
@@ -819,7 +819,7 @@ async function finish(){
  const sv=$('saved');sv.hidden=false;$('result').hidden=false;
  if(!ranked()){sv.textContent='연습 기록이라 순위표에는 올라가지 않았어요.';return}
  sv.textContent='순위표에 올리는 중…';
- const rec={p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:S.diff,p_score:Math.min(3000000,stats.score),p_grade:gr};
+ const rec={p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:S.diff,p_score:Math.min(3000000,stats.score),p_grade:gr,p_v:2};
  try{const nb=await rpc('xmas_play',rec);
   sv.textContent=nb?`${meName()}, 이 곡 새 최고 기록! 순위표에는 가장 높은 기록 하나가 나와요.`:'이 곡의 내 최고 기록보다 낮아서 그대로 두었어요.';flush()}
  catch(e){
