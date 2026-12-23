@@ -64,6 +64,9 @@ h2{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:700}
 .opt span{font-size:13px;color:var(--mut)}
 .opt[aria-pressed=true]{background:var(--red);border-color:#ff8494}
 .opt[aria-pressed=true] span{color:#ffe3e7}
+.opt.boss{border-color:var(--gold,#f2c14e);box-shadow:0 0 0 2px rgba(242,193,78,.35)}
+.mx{display:inline-block;font-style:normal;font-size:13px;line-height:1;padding:4px 7px;border-radius:99px;background:#f2c14e;color:#3a2400;vertical-align:2px;white-space:nowrap}
+#diffs .boss{grid-column:1/-1}
 .who{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .who label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .who{align-items:end}
@@ -162,7 +165,7 @@ ol.rest .sc{display:flex;align-items:center;gap:8px;font-weight:700}
       <p class="hint" id="nickMsg" role="status">순위표에 보이는 이름이에요. 진짜 이름은 쓰지 마세요.</p>
       <button id="swap" class="link" hidden>다음 친구가 하기 (닉네임·번호 비우기)</button>
       <h2>노래</h2>
-      <p class="hint">어떤 노래를 골라도 점수가 비슷하게 나와요. 좋아하는 노래로 골라 보세요!</p>
+      <p class="hint">어떤 노래를 골라도 점수가 비슷하게 나와요. 좋아하는 노래로 골라 보세요!<br>자신 있으면 맨 아래 ‘폭풍 산타 특급’에 도전! 클리어하면 보너스 점수가 엄청나요.</p>
       <div class="grid" id="songs"></div>
       <h2>난이도</h2>
       <div class="grid d3" id="diffs"></div>
@@ -322,17 +325,25 @@ const SONGS=[
   mel:'G3:1 C4:1 C4:1.5 B3:.5 C4:1 E4:1 E4:1 D4:1 G4:1 G4:1 G4:1.5 F4:.5 E4:1 D4:1 E4:2 G3:1 C4:1 C4:1.5 B3:.5 C4:1 E4:1 E4:1 D4:1 G4:1 D4:1 D4:1.5 B3:.5 B3:1 A3:1 G3:2 G4:1 G4:1 G4:1 C4:1 F4:1 E4:1 E4:1 D4:1 G4:1 G4:1 G4:1 C4:1 F4:1 E4:1 D4:2 A4:1 A4:1 A4:1 G4:1 F4:1 E4:1 F4:2 D4:1 E4:.5 F4:.5 G4:1.5 C4:.5 C4:1 D4:1 E4:2 A4:1.5 A4:.5 A4:1 G4:1 F4:1 E4:1 F4:2 D4:1 E4:.5 F4:.5 G4:1.5 C4:.5 C4:1 D4:1 C4:2',
   ch:[[0,'C'],[12,'C'],[13,'G'],[14,'C'],[24,'G'],[29,'D'],[30,'G'],[32,'C'],[36,'G'],[40,'C'],[44,'G'],[48,'F'],[56,'Dm'],[58,'C'],[61,'G'],[62,'C'],[64,'F'],[72,'Dm'],[74,'C'],[77,'G'],[78,'C']]},
  // 이 게임을 위해 새로 지은 곡
- {id:'sled',name:'썰매 타고 슝슝',en:'새로 지은 겨울 노래',bpm:126,bar:4,pick:0,
+ {id:'sled',name:'썰매 타고 슝슝',en:'영화쌤이 만든 노래',bpm:126,bar:4,pick:0,
   mel:'G4:.5 E4:.5 G4:1 C5:1.5 B4:.5 A4:1 C5:.5 A4:.5 E4:2 F4:.5 G4:.5 A4:1 C5:1 A4:1 G4:1 B4:.5 A4:.5 D4:2 G4:.5 E4:.5 G4:1 C5:1.5 B4:.5 A4:1 C5:.5 A4:.5 E4:2 F4:.5 A4:.5 G4:1 D4:.5 E4:.5 D4:1 C4:1 E4:1 C4:2 A4:1.5 A4:.5 C5:1 A4:1 G4:.5 A4:.5 G4:.5 E4:.5 G4:2 F4:1.5 F4:.5 A4:1 F4:1 G4:.5 A4:.5 B4:.5 C5:.5 D5:2 G4:.5 E4:.5 G4:1 C5:1.5 B4:.5 A4:1 C5:.5 A4:.5 E4:2 F4:.5 A4:.5 D5:1 B4:.5 A4:.5 B4:1 C5:1 G4:1 C5:2',
-  ch:[[0,'C'],[4,'Am'],[8,'F'],[12,'G'],[16,'C'],[20,'Am'],[24,'Dm'],[26,'G'],[28,'C'],[32,'F'],[36,'C'],[40,'Dm'],[44,'G'],[48,'C'],[52,'Am'],[56,'Dm'],[58,'G'],[60,'C']]}
+  ch:[[0,'C'],[4,'Am'],[8,'F'],[12,'G'],[16,'C'],[20,'Am'],[24,'Dm'],[26,'G'],[28,'C'],[32,'F'],[36,'C'],[40,'Dm'],[44,'G'],[48,'C'],[52,'Am'],[56,'Dm'],[58,'G'],[60,'C']]},
+ // 최고 난이도 전용 곡 (난이도를 따로 고르지 않음)
+ {id:'storm',name:'폭풍 산타 특급',en:'영화쌤이 만든 최고 난이도 노래',only:'max',bpm:150,bar:4,pick:0,
+  mel:'G4:.5 C5:.25 D5:.25 E5:.5 C5:.5 G4:.25 A4:.25 B4:.25 C5:.25 E5:.5 E5:.5 F5:.5 E5:.25 D5:.25 C5:.5 A4:.5 F4:.25 G4:.25 A4:.25 C5:.25 F5:1 D5:.5 D5:.25 E5:.25 F5:.5 D5:.5 B4:.25 C5:.25 D5:.25 F5:.25 G5:.5 F5:.5 E5:.25 D5:.25 C5:.25 G4:.25 E5:.25 D5:.25 C5:.25 G4:.25 C5:.5 E5:.5 G5:1 G4:.5 C5:.25 D5:.25 E5:.5 C5:.5 G4:.25 A4:.25 B4:.25 C5:.25 E5:.5 E5:.5 E5:.5 D5:.25 C5:.25 A4:.5 E4:.5 A4:.25 B4:.25 C5:.25 D5:.25 E5:1 F5:.25 E5:.25 D5:.25 A4:.25 F5:.5 D5:.5 G5:.25 F5:.25 D5:.25 B4:.25 G4:.5 B4:.5 C5:.5 G4:.5 E5:.5 D5:.5 C5:.5 G4:.5 C5:1 A4:.25 C5:.25 E5:.25 C5:.25 A4:.25 C5:.25 E5:.25 C5:.25 A4:.5 E5:.5 E5:.5 D5:.5 G#4:.25 B4:.25 E5:.25 B4:.25 G#4:.25 B4:.25 E5:.25 B4:.25 D5:.5 C5:.5 B4:1 A4:.25 C5:.25 E5:.25 C5:.25 A4:.25 C5:.25 E5:.25 C5:.25 C5:.5 E5:.5 A5:1 G#5:.25 F#5:.25 E5:.25 B4:.25 G#4:.5 B4:.5 E5:1 E5:.5 E5:.5 F5:.25 C5:.25 A4:.25 C5:.25 F5:.25 C5:.25 A4:.25 C5:.25 A5:.5 G5:.5 F5:1 E5:.25 C5:.25 G4:.25 C5:.25 E5:.25 C5:.25 G4:.25 C5:.25 G5:.5 F5:.5 E5:1 D5:.25 E5:.25 F5:.25 D5:.25 A4:.5 D5:.5 F5:.5 E5:.5 D5:.5 A4:.5 G4:.25 A4:.25 B4:.25 C5:.25 D5:.25 E5:.25 F5:.25 D5:.25 G5:.5 G5:.5 G5:.5 G5:.5 G4:.5 C5:.25 D5:.25 E5:.5 C5:.5 G4:.25 A4:.25 B4:.25 C5:.25 E5:.5 E5:.5 F5:.5 E5:.25 D5:.25 C5:.5 A4:.5 F4:.25 G4:.25 A4:.25 C5:.25 F5:1 D5:.5 D5:.25 E5:.25 F5:.5 D5:.5 B4:.25 C5:.25 D5:.25 F5:.25 G5:.5 F5:.5 E5:.25 D5:.25 C5:.25 G4:.25 E5:.25 D5:.25 C5:.25 G4:.25 C5:.5 E5:.5 G5:1 A5:.5 G5:.25 F5:.25 C5:.5 A4:.5 F4:.25 A4:.25 C5:.25 F5:.25 A5:1 G5:.5 F5:.25 E5:.25 C5:.5 G4:.5 E4:.25 G4:.25 C5:.25 E5:.25 G5:1 D5:.25 F5:.25 A5:.25 F5:.25 D5:.25 F5:.25 A5:.5 G4:.25 B4:.25 D5:.25 F5:.25 G5:.25 F5:.25 D5:.25 B4:.25 C5:.25 E5:.25 G5:.25 E5:.25 C5:.5 G4:.5 C5:2',
+  ch:[[0,'C'],[4,'F'],[8,'G'],[12,'C'],[16,'C'],[20,'Am'],[24,'Dm'],[26,'G'],[28,'C'],[32,'Am'],[36,'E'],[40,'Am'],[44,'E'],[48,'F'],[52,'C'],[56,'Dm'],[60,'G'],[64,'C'],[68,'F'],[72,'G'],[76,'C'],[80,'F'],[84,'C'],[88,'Dm'],[90,'G'],[92,'C']]}
 ];
 const CHORD={C:[55,60,64],F:[57,60,65],G:[55,59,62],D:[54,57,62],A:[57,61,64],B:[54,59,63],E:[56,59,64],Em:[55,59,64],Am:[57,60,64],Dm:[57,62,65]};
 const ROOT={C:36,F:41,G:43,D:38,A:33,B:35,E:40,Em:40,Am:33,Dm:38};
 const DIFF={
  easy:{name:'쉬움',mult:1,sub:'버튼 3개 · 점수 ×1',codes:['KeyD','KeyF','KeyJ'],lbl:['D','F','J'],speed:2.2,gap:1,tempo:.88},
  normal:{name:'보통',mult:1.5,sub:'버튼 4개 · 점수 ×1.5',codes:['KeyD','KeyF','KeyJ','KeyK'],lbl:['D','F','J','K'],speed:1.65,gap:.5,tempo:1},
- hard:{name:'어려움',mult:2,sub:'버튼 5개 · 점수 ×2',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.2,gap:0,tempo:1.1}
+ hard:{name:'어려움',mult:2,sub:'버튼 5개 · 점수 ×2',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.2,gap:0,tempo:1.1},
+ max:{name:'최고 난이도',mult:1,sub:'버튼 5개 · 두 개 동시에 누르기 · 클리어하면 보너스 최대 50만 점!',codes:['KeyS','KeyD','KeyF','KeyJ','KeyK'],lbl:['S','D','F','J','K'],speed:1.1,gap:0,tempo:1}
 };
+// 최고 난이도 곡을 클리어(B 이상)하면 받는 보너스 (화면에 보이는 점수 기준)
+const BONUS={S:500000,A:300000,B:200000};
+const curSong=()=>SONGS.find(s=>s.id===sel.song),curDiff=()=>curSong().only||sel.diff;
 const PAL={r:{c:'#d92f45',lid:'#f0566a',rib:'#f2c14e'},g:{c:'#1f8a55',lid:'#35b072',rib:'#f2c14e'},y:{c:'#e3ad35',lid:'#f6d273',rib:'#d92f45'}};
 const LANEPAL={3:'ryg',4:'rggr',5:'rgygr'};
 const JUDGE={per:['완벽해요!',300,'#fff4d6'],gre:['좋아요!',200,'#bdf0d2'],goo:['괜찮아요',100,'#d6e2dd'],miss:['놓쳤어요',0,'#ff9aa8']};
@@ -347,21 +358,36 @@ let W=0,H=0,dpr=1,bg=null;
 function parse(s){let b=0;const out=[];for(const tok of s.trim().split(/\s+/)){const d=+tok.split(':')[1];const m=tok.match(/^([A-G]#?)(\d):/);if(m)out.push({b,m:12*(+m[2]+1)+NAMES[m[1]],d});b+=d}return{notes:out,len:b}}
 const chordAt=(arr,b)=>{let c=arr[0][1];for(const[x,n]of arr)if(x<=b+1e-6)c=n;return c};
 
+// 최고 난이도: 음이 바뀌면 버튼도 반드시 바뀌고, 센 박에는 두 개를 동시에 누름
+function hardNotes(src,lane,parts,out){
+ for(const part of parts){
+  const q=[];
+  for(const n of src){const a=q[q.length-1];let l=lane(n.m);
+   if(a&&(n.m!==a.m||n.b-a.b<.4)&&l===a.l){const d=n.m>a.m?1:n.m<a.m?-1:a.l<2?1:-1;l=a.l+d;if(l<0)l=1;if(l>4)l=3}
+   q.push({b:n.b,m:n.m,l})}
+  q.forEach((n,i)=>{out.push({b:part+n.b,lane:n.l,kind:'gift'});
+   if(n.b%(part?2:4))return;
+   const near=q.slice(Math.max(0,i-2),i+3).map(x=>x.l),two=[0,1,2,3,4].filter(l=>!near.includes(l)).sort((x,y)=>Math.abs(y-n.l)-Math.abs(x-n.l))[0];
+   if(two!==undefined)out.push({b:part+n.b,lane:two,kind:'gift'})});
+ }
+}
+
 // ---------- 악보: 1절(종) → 드럼 구간 → 썰매 종 연타 → 2절(오르골+밴드) ----------
 function build(song,dk){
- const D=DIFF[dk],P=parse(song.mel),L=D.codes.length,spb=60/(song.bpm*D.tempo),bar=song.bar,pk=song.pick,A=P.len;
+ const X=dk==='max',D=DIFF[dk],P=parse(song.mel),L=D.codes.length,spb=60/(song.bpm*D.tempo),bar=song.bar,pk=song.pick,A=P.len;
  const pos=b=>(((Math.round(b)-pk)%bar)+bar)%bar;
  let ds=Math.ceil(A);while(pos(ds))ds++;
  const DL=bar*Math.round(16/bar),rs=ds+DL-(bar===6?6:4),offB=ds+DL-pk,re=offB-.5,end=offB+A;
- const ev=[],notes=[];
+ const ev=[],notes=[],up=X?2:0; // 최고 난이도는 2절에서 한 음 높아짐
  const ps=P.notes.map(n=>n.m),lo=Math.min(...ps),hi=Math.max(...ps);
  const lane=m=>Math.round((m-lo)/(hi-lo||1)*(L-1));
  for(let k=4;k>=1;k--)ev.push({b:-k,k:'stick',v:k===4?.5:.3});
- for(const n of P.notes){ev.push({b:n.b,k:'bell',m:n.m+12,d:n.d});ev.push({b:offB+n.b,k:'box',m:n.m+12,d:n.d});ev.push({b:offB+n.b,k:'bell',m:n.m+24,d:n.d,v:.05})}
+ for(const n of P.notes){ev.push({b:n.b,k:'bell',m:n.m+12,d:n.d});ev.push({b:offB+n.b,k:'box',m:n.m+12+up,d:n.d});ev.push({b:offB+n.b,k:'bell',m:n.m+(X?12+up:24),d:n.d,v:X?.12:.05})}
  const back=(o,full)=>{
   for(let i=pk;i<Math.ceil(A);i++){
-   const b=o+i,c=chordAt(song.ch,i),p=pos(i),r=ROOT[c];
-   if(p===0||c!==chordAt(song.ch,i-1))ev.push({b,k:'pad',c,d:bar-p});
+   const b=o+i,c=chordAt(song.ch,i),p=pos(i),tr=o?up:0,r=ROOT[c]+tr;
+   if(p===0||c!==chordAt(song.ch,i-1))ev.push({b,k:'pad',c,d:X?Math.min(bar-p,(song.ch.find(x=>x[0]>i)||[A])[0]-i):bar-p,tr});
+   if(X)ev.push({b:b+.5,k:'bass',m:r+12,v:.13},{b:b+.5,k:'jing',v:.07});
    if(bar!==6)ev.push({b,k:'bass',m:p===0?r:p%2?r+12:r+7,v:p===0?.26:.16});
    else if(p%3===0)ev.push({b,k:'bass',m:p===0?r:r+7,v:p===0?.26:.18});
    ev.push({b,k:'jing',v:p===0?.12:.06});
@@ -374,7 +400,7 @@ function build(song,dk){
    }else ev.push({b,k:'hat',v:.05});
   }
  };
- back(0,false);back(offB,true);
+ back(0,X);back(offB,true);
  const kL=L===3?[0]:[0,1],sL=L===3?[2]:L===4?[2,3]:[3,4],cL=Math.floor(L/2);
  let ki=0,si=0;
  for(let b=ds;b<rs;b++){
@@ -386,12 +412,14 @@ function build(song,dk){
   const kick=p===0||(bar===4&&p===2);
   if(kick){ev.push({b,k:'kick'});notes.push({b,lane:kL[ki++%kL.length],kind:'kick'})}
   else{ev.push({b,k:'snare',v:.3});notes.push({b,lane:sL[si++%sL.length],kind:'snare'})}
-  if(p===bar-1&&D.gap<1&&bar!==6){ev.push({b:b+.5,k:'tom',m:200-(b%3)*30});notes.push({b:b+.5,lane:(b*7)%L,kind:'tom'})}
+  if(X){ev.push({b:b+.5,k:'tom',m:200-(b%4)*28});notes.push({b:b+.5,lane:(b*2+1)%L,kind:'tom'});if(kick)notes.push({b,lane:sL[ki%2],kind:'snare'})}
+  else if(p===bar-1&&D.gap<1&&bar!==6){ev.push({b:b+.5,k:'tom',m:200-(b%3)*30});notes.push({b:b+.5,lane:(b*7)%L,kind:'tom'})}
  }
  for(let b=rs;b<re;b+=bar===6?.5:.25){const x=(b-rs)/(re-rs);ev.push({b,k:'jing',v:.08+x*.12});ev.push({b,k:'snare',v:.05+x*.18})}
  ev.push({b:offB+pk,k:'crash',v:.25});
- ev.push({b:end,k:'crash',v:.25},{b:end,k:'kick'},{b:end,k:'pad',c:chordAt(song.ch,A-.5),d:4},{b:end,k:'bass',m:ROOT[chordAt(song.ch,A-.5)],v:.26});
- for(const part of[0,offB]){
+ ev.push({b:end,k:'crash',v:.25},{b:end,k:'kick'},{b:end,k:'pad',c:chordAt(song.ch,A-.5),d:4,tr:up},{b:end,k:'bass',m:ROOT[chordAt(song.ch,A-.5)]+up,v:.26});
+ if(X)hardNotes(P.notes,lane,[0,offB],notes);
+ else for(const part of[0,offB]){
   let last=-9;
   for(const n of P.notes){
    if(D.gap>=1&&Math.abs(n.b-Math.round(n.b))>.01)continue;
@@ -419,7 +447,7 @@ function play(e,t){
  switch(e.k){
   case'bell':{const v=e.v||.17,x=t+Math.max(.3,e.d*spb*.95)+.35,gn=env(t,v,.01,x);osc('triangle',hz(e.m),t,x,gn);const g2=ac.createGain();g2.gain.value=.16;g2.connect(gn);osc('sine',hz(e.m)*3,t,x,g2);break}
   case'box':{const x=t+.9,gn=env(t,.15,.005,x);osc('sine',hz(e.m),t,x,gn);const g2=env(t,.05,.003,t+.25);osc('sine',hz(e.m)*4,t,t+.25,g2);break}
-  case'pad':{const x=t+e.d*spb;for(const m of CHORD[e.c]){const gn=ac.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.035,t+.12);gn.gain.setValueAtTime(.035,x-.15);gn.gain.linearRampToValueAtTime(0,x);gn.connect(master);osc('triangle',hz(m),t,x,gn)}break}
+  case'pad':{const x=t+e.d*spb;for(const m0 of CHORD[e.c]){const m=m0+(e.tr||0);const gn=ac.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.035,t+.12);gn.gain.setValueAtTime(.035,x-.15);gn.gain.linearRampToValueAtTime(0,x);gn.connect(master);osc('triangle',hz(m),t,x,gn)}break}
   case'bass':{const x=t+spb*.9,gn=env(t,e.v,.01,x);osc('triangle',hz(e.m),t,x,gn);osc('sine',hz(e.m)*2,t,x,gn);break}
   case'kick':{const gn=env(t,.6,.004,t+.3);osc('sine',150,t,t+.3,gn,42);break}
   case'snare':{const v=e.v||.25,gn=env(t,v,.002,t+.16);nz(t,t+.16,gn,'bandpass',1900,.8);const g2=env(t,v*.5,.002,t+.08);osc('triangle',185,t,t+.08,g2);break}
@@ -528,7 +556,7 @@ function frame(){
 // ---------- 판정 ----------
 // 노래마다 선물 수가 달라서 생기는 점수 차이를 맞추는 비율(천분율). DB의 xmas_weights와 같은 값이어야 함.
 // stats.score와 올리는 기록은 비율을 곱하기 전 점수, 화면과 순위표는 곱한 점수
-const WEIGHT={easy:{jingle:957,wish:1971,deck:834,joy:1646,silent:1262,tannen:1088,housetop:756,hark:641,sled:838},normal:{jingle:1136,wish:1832,deck:779,joy:1080,silent:1313,tannen:998,housetop:805,hark:747,sled:727},hard:{jingle:1215,wish:1918,deck:806,joy:892,silent:1379,tannen:916,housetop:836,hark:795,sled:757}};
+const WEIGHT={easy:{jingle:957,wish:1971,deck:834,joy:1646,silent:1262,tannen:1088,housetop:756,hark:641,sled:838},normal:{jingle:1136,wish:1832,deck:779,joy:1080,silent:1313,tannen:998,housetop:805,hark:747,sled:727},hard:{jingle:1215,wish:1918,deck:806,joy:892,silent:1379,tannen:916,housetop:836,hark:795,sled:757},max:{storm:436}};
 const fair=x=>Math.round(x*WEIGHT[S.diff][S.song.id]/1000),fmt=x=>fair(x).toLocaleString('ko-KR');
 function addScore(p){stats.score+=Math.round(p*S.D.mult*(now()<stats.fever?2:1));$('score').firstChild.nodeValue=fmt(stats.score)}
 function judge(k){
@@ -751,20 +779,20 @@ $('openBoard').onclick=openBoard;$('rBoard').onclick=openBoard;
 
 // ---------- 메뉴와 흐름 ----------
 function renderMenu(){
- $('songs').innerHTML=SONGS.map(s=>`<button class="opt" data-s="${s.id}" aria-pressed="${s.id===sel.song}"><b class="dh">${s.name}</b><span>${s.en}</span></button>`).join('');
- $('diffs').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button class="opt" data-d="${k}" aria-pressed="${k===sel.diff}"><b class="dh">${d.name}</b><span>${d.sub}</span></button>`).join('');
- $('keys').innerHTML='키보드: '+DIFF[sel.diff].lbl.map(k=>`<kbd>${k}</kbd>`).join(' ')+' · 태블릿·전자칠판은 아래 버튼을 터치<br>선물이 없을 때 마구 누르면 점수가 깎여요!';
- S=build(SONGS.find(s=>s.id===sel.song),sel.diff);
+ $('songs').innerHTML=SONGS.map(s=>`<button class="opt${s.only?' boss':''}" data-s="${s.id}" aria-pressed="${s.id===sel.song}"><b class="dh">${s.name}${s.only?' <i class="mx">최고난이도</i>':''}</b><span>${s.en}</span></button>`).join('');
+ $('diffs').innerHTML=Object.entries(DIFF).filter(([k])=>curSong().only?k===curSong().only:k!=='max').map(([k,d])=>`<button class="opt${k==='max'?' boss':''}" data-d="${k}" aria-pressed="${k===curDiff()}"><b class="dh">${d.name}</b><span>${d.sub}</span></button>`).join('');
+ $('keys').innerHTML='키보드: '+DIFF[curDiff()].lbl.map(k=>`<kbd>${k}</kbd>`).join(' ')+' · 태블릿·전자칠판은 아래 버튼을 터치<br>선물이 없을 때 마구 누르면 점수가 깎여요!';
+ S=build(curSong(),curDiff());
 }
 $('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sel.song=b.dataset.s;renderMenu()}};
-$('diffs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel.diff=b.dataset.d;renderMenu()}};
+$('diffs').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&b.dataset.d!=='max'){sel.diff=b.dataset.d;renderMenu()}};
 function stopAudio(){if(master){try{master.disconnect()}catch{}master=null}}
 const ranked=()=>sel.team&&numOk()&&codeOk(sel.code);
 async function start(){
  if(sel.team&&!numOk()){$('teamMsg').className='bad';$('teamMsg').textContent='내 번호(1~40)를 넣어야 시작할 수 있어요';$('menu').scrollTop=0;$('num').focus();return}
  audio();try{await ac.resume()}catch{}
  stopAudio();
- S=build(SONGS.find(s=>s.id===sel.song),sel.diff);
+ S=build(curSong(),curDiff());
  stats={score:0,combo:0,max:0,per:0,gre:0,goo:0,miss:0,ghost:0,fever:-1};lastHit.length=0;
  master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
  st=ac.currentTime+.15;evI=0;
@@ -783,13 +811,15 @@ async function finish(){
  const tot=S.chart.length,acc=(stats.per+stats.gre*.7+stats.goo*.4-stats.ghost*.3)/tot;
  const gr=acc>=.95?'S':acc>=.85?'A':acc>=.7?'B':'C';
  const msg={S:'산타도 깜짝 놀란 완벽한 연주!',A:'북극곰처럼 신나는 실력이에요!',B:'선물을 많이 모았어요. 한 번 더?',C:'눈사람도 처음엔 작았어요. 다시 도전!'}[gr];
- $('rT').textContent=S.song.name+' · '+S.D.name;$('grade').textContent=gr;$('gmsg').textContent=msg;
- const rows=[['점수',fmt(stats.score)],['최대 연속',stats.max+'개'],['완벽해요',stats.per],['좋아요',stats.gre],['괜찮아요',stats.goo],['놓쳤어요',stats.miss],['헛손질',stats.ghost+'번'],['썰매 종',S.roll.taps+'번']];
+ const X=S.diff==='max',bonus=X&&BONUS[gr]||0;
+ if(bonus)stats.score+=Math.round(bonus*1000/WEIGHT[S.diff][S.song.id]);
+ $('rT').textContent=S.song.name+' · '+S.D.name;$('grade').textContent=gr;$('gmsg').textContent=X?(bonus?`클리어! 보너스 ${bonus.toLocaleString('ko-KR')}점을 받았어요!`:'아깝게 클리어 실패! B 등급부터 클리어예요. 다시 도전!'):msg;
+ const rows=[['점수',fmt(stats.score)],...(X?[['클리어 보너스',bonus.toLocaleString('ko-KR')+'점']]:[]),['최대 연속',stats.max+'개'],['완벽해요',stats.per],['좋아요',stats.gre],['괜찮아요',stats.goo],['놓쳤어요',stats.miss],['헛손질',stats.ghost+'번'],['썰매 종',S.roll.taps+'번']];
  $('stats').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  const sv=$('saved');sv.hidden=false;$('result').hidden=false;
  if(!ranked()){sv.textContent='연습 기록이라 순위표에는 올라가지 않았어요.';return}
  sv.textContent='순위표에 올리는 중…';
- const rec={p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:sel.diff,p_score:Math.min(3000000,stats.score),p_grade:gr};
+ const rec={p_code:sel.code,p_num:+sel.num,p_nick:sel.nick,p_song:sel.song,p_diff:S.diff,p_score:Math.min(3000000,stats.score),p_grade:gr};
  try{const nb=await rpc('xmas_play',rec);
   sv.textContent=nb?`${meName()}, 이 곡 새 최고 기록! 순위표에는 가장 높은 기록 하나가 나와요.`:'이 곡의 내 최고 기록보다 낮아서 그대로 두었어요.';flush()}
  catch(e){
